@@ -1,0 +1,56 @@
+name: Build Bocinas AML (Android ARM64)
+
+on:
+  push:
+    branches: [ "dev-0.1.0", "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Bocinas source
+        uses: actions/checkout@v4
+
+      - name: Preserve project files and fetch AML template
+        shell: bash
+        run: |
+          cp README.md /tmp/Bocinas-README.md
+          cp main.cpp /tmp/Bocinas-main.cpp
+          git clone --depth 1 https://github.com/kudanilll/gtasa-android-plugins-base.git /tmp/aml-template
+          cp -a /tmp/aml-template/. .
+          cp /tmp/Bocinas-main.cpp main.cpp
+          cp /tmp/Bocinas-README.md README.md
+          sed -i 's/LOCAL_MODULE    := modtemplate/LOCAL_MODULE    := bocinas/' Android.mk
+          grep -q 'LOCAL_MODULE    := bocinas' Android.mk
+
+      - name: Set up Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+
+      - name: Build ARM64 library
+        shell: bash
+        run: |
+          ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=Android.mk NDK_APPLICATION_MK=Application.mk APP_ABI=arm64-v8a NDK_DEBUG=0
+          test -f libs/arm64-v8a/libbocinas.so
+          mkdir -p dist
+          cp libs/arm64-v8a/libbocinas.so dist/libBocinas.so
+          cat > dist/INSTALACION.txt <<'EOF'
+          GTA SA Android 2.10 ARM64 + AML 1.4.0
+          Copia libBocinas.so a la carpeta de este mod dentro de AML.
+          Crea/usa Android/data/com.rockstargames.gtasa/files/bocina/
+          Coloca 1.mp3, 2.mp3, 3.mp3, 4.mp3 y 5.mp3 dentro de bocina.
+          Los botones se arrastran desde la barra superior de cada panel.
+          Las posiciones se guardan en bocina/positions.ini.
+          EOF
+
+      - name: Upload ARM64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bocinas-AML-ARM64
+          path: dist/
+          if-no-files-found: error
