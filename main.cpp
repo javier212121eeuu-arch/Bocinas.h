@@ -5,7 +5,7 @@
 #include <plugin-sdk/game_sa/engine/RsGlobal.h>
 #include <plugin-sdk/renderware/imgui/imgui_impl_renderware.h>
 
-#include <imgui.h>
+#include <mod/thirdparty/imgui/imgui.h>
 #include <cstdio>
 #include <cstring>
 #include <string>
