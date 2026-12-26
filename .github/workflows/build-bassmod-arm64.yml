@@ -41,6 +41,14 @@ jobs:
       - name: Clone official BASSMod source
         run: git clone --recursive https://github.com/AndroidModLoader/BASSMod.git BASSMod
 
+      - name: Add AML mod/ sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone https://github.com/RusJJ/AndroidModLoader.git AML
+          git -C AML checkout 69451dcf99c00b25a666e40cebf990551bb6d145
+          cp -r AML/mod BASSMod/mod
+
       - name: Build ARM64 library
         shell: bash
         run: |
