@@ -45,6 +45,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Upstream Android.mk applies a 32-bit-only float ABI flag to every ABI.
+          # Keep it only for armeabi-v7a so clang accepts the arm64-v8a target.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("BASSMod/Android.mk")
+          s = p.read_text()
+          s = s.replace(
+              "LOCAL_CFLAGS += -O2 -mfloat-abi=softfp -DNDEBUG -std=c++17",
+              "LOCAL_CFLAGS += -O2 -DNDEBUG -std=c++17\\nifeq ($(TARGET_ARCH_ABI), armeabi-v7a)\\nLOCAL_CFLAGS += -mfloat-abi=softfp\\nendif"
+          )
+          p.write_text(s)
+          PY
           NDK="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
           "$NDK/ndk-build" \
             NDK_PROJECT_PATH="$GITHUB_WORKSPACE/BASSMod" \
