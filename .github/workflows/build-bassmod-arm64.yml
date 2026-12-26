@@ -53,7 +53,10 @@ jobs:
           s = p.read_text()
           s = s.replace(
               "LOCAL_CFLAGS += -O2 -mfloat-abi=softfp -DNDEBUG -std=c++17",
-              "LOCAL_CFLAGS += -O2 -DNDEBUG -std=c++17\\nifeq ($(TARGET_ARCH_ABI), armeabi-v7a)\\nLOCAL_CFLAGS += -mfloat-abi=softfp\\nendif"
+              """LOCAL_CFLAGS += -O2 -DNDEBUG -std=c++17
+ifeq ($(TARGET_ARCH_ABI), armeabi-v7a)
+LOCAL_CFLAGS += -mfloat-abi=softfp
+endif"""
           )
           p.write_text(s)
           PY
